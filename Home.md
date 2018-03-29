@@ -95,18 +95,16 @@ The odbc package is required to connect to the database. The readr and dplyr pac
 
 N.B. if you don't already have these packages installed, you will get an error saying that there is no such package in the library. In this case, click the "install" button in the 'Packages' tab in the lower right hand pane of the RStudio server. Type odbc(or other required package name) in the pop up and it will be installed. Then run the library(package) code again. Alternatively, you can use code to install the package(s), e.g.: 
 
-    install.packages("odbc").
+    install.packages("odbc")
 
 ## Problems and alternatives to odbc
 There are several R packages which provide the functionality to connect to external ODBC databases.  The odbc package is currently the recommended package for connecting to ODBC databases, it is faster and more efficient than alternatives. You should use odbc with the SMRA datasets, and all code in this document pertains to the odbc package. However, there are known problems with using odbc with some of the other datasets used in ISD (e.g. Ecossstats). If you experience problems using odbc with your database (and you are certain it is not a coding error), try using package RODBC instead.
 ## Set up the connection 
 The code to set up the connection is:
 
-    `channel <- suppressWarnings(dbConnect(odbc(), dsn="SMRA",`
-
-                    `uid=.rs.askForPassword("SMRA Username:"), `
-
-                    `pwd=.rs.askForPassword("SMRA Password:")))`
+    channel <- suppressWarnings(dbConnect(odbc(), dsn="SMRA",
+                    uid=.rs.askForPassword("SMRA Username:"), 
+                    pwd=.rs.askForPassword("SMRA Password:")))
 
 
 When you run the code popup boxes will appear for you to enter your username and password. 
@@ -118,7 +116,7 @@ Wrapping the dbConnect function inside the suppressWarnings function prevents yo
 
 At the end of the session close the channel using:
 
-`odbcClose(channel)`
+    odbcClose(channel)
 
 # 5.	Code to get information on the views and variables available to you in SMRA
 Now the connection is open, you can inspect the data views available to you and the variables contained within those views. The analysis 'views' can be thought of as tables in the database containing a category of information. For example the Scottish morbidity records (SMR00, SMR01, SMR02, SMR04) each have their separate views. 
@@ -133,52 +131,14 @@ The [1:50,] restricts the output to the first 50 views available
 
 Look at the table 'scheme' types that are available by running the code below
 
-`odbcListObjects(channel)`
+    odbcListObjects(channel)  
 
 "Analysis" schemes are the  analysis views, likely the ones you want to use. Tables with a 'scheme' which is a username are data uploaded by individual users. If you are unsure which view you require, consult the information in this folder. 
 
 2.	Show tables/views again, but this time restrict to "Analysis" views only.
-`odbcListObjects(channel, schema="ANALYSIS")`
 
-`name type`
 
-`1         GP_PRACTICE_SCOTLAND view`
-
-`2                 GRO_DEATHS_C view`
-
-`3          GRO_DEATHS_WEEKLY_C view`
-
-`4          GRO_INFANT_DEATHS_C view`
-
-`5   GRO_MULTIPLE_STILLBIRTHS_C view`
-
-`6            GRO_STILLBIRTHS_C view`
-
-`.....`
-
-`16                    SMR00_PI view`
-
-`17            SMR00_PI_AUG2017 view`
-
-`18                 SMR01_1E_PI view`
-
-`19                SMR01_HAH_PI view`
-
-`20              SMR01_HISTORIC view`
-
-`21                    SMR01_PI view`
-
-`22            SMR01_PI_APR2017 view`
-
-`23            SMR01_PI_AUG2017 view`
-
-`24              SMR04_HISTORIC view`
-
-`25                    SMR04_PI view`
-
-`26                    SMR06_PI view`
-
-`27                   SPECIALTY view`
+     `odbcListObjects(channel, schema="ANALYSIS")`
 
 
 You can now see the names of the analysis views, these are the same names/data as can be viewed in SPSS through the wizard. Most of the views are versions of the various SMR databases: SMR00 (outpatients), SMR01 (Acute hospital activity), SMR04 etc. 
@@ -189,7 +149,7 @@ Other files are reference files which contain information about coded fields e.g
 3.	Viewing variables names
 In order to view the variables, we can preview the table. Further details of variable names and attributes in each of the SMR views can also be found in the relevant file.
 
-    odbcPreviewObject(channel, table="ANALYSIS.SMR01_PI", rowLimit=0)
+    `odbcPreviewObject(channel, table="ANALYSIS.SMR01_PI", rowLimit=0)`
 
 6.	Extract data from SMRA
 
@@ -222,11 +182,11 @@ NB rownames <=10 is used to limit the number of rows returned to 10. This will r
 
 3.	Read the SQL query to execute against the SMRA database from an external file: 
 
-    SQL <- read_file("/path/to/file/query.sql") 
+    `SQL <- read_file("/path/to/file/query.sql") `
 
 4.	Execute the SQL query against the SMRA database, fetch the records and store in a tibble: 
 
-    table1 <- dbGetQuery (channel, query=SQL)) 
+   ` table1 <- dbGetQuery (channel, query=SQL)) `
 
 
 ### Method 2
