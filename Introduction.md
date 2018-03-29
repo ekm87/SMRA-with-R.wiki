@@ -175,7 +175,9 @@ This opens a new blank text file
 2.	Write the SQL query into the text file. 
 
 E.g. To extract age, sex and location (i.e. hospital code) from all SMR01 records for men over 100:
-SELECT AGE_IN_YEARS, SEX, LOCATION FROM ANALYSIS.SMR01_PI WHERE AGE_IN_YEARS>100 AND SEX=1 rownames<=10
+
+`SELECT AGE_IN_YEARS, SEX, LOCATION FROM ANALYSIS.SMR01_PI WHERE AGE_IN_YEARS>100 AND SEX=1 rownames<=10`
+
 Save the file with a ".sql" extension.
 
 NB rownames <=10 is used to limit the number of rows returned to 10. This will reduce the time it takes to run this example. In practice, you may want to retrieve a limited number of rows when setting up a query in order to check that the query is returning the expected information/ the variables selected are the correct ones.
@@ -202,22 +204,32 @@ The SQL code is exactly the same as written in a separate file, but in this case
 ## Viewing the result
 With either method the returned object "table1" can be viewed by typing ' table1' into the code window and running, or clicking on  'table1' in the Environment tab.
 It should look something like this:
-    table1
+
+
+   ` table1
+
     # A tibble: 10 × 3
+
        AGE_IN_YEARS   SEX LOCATION
+
     *         <int> <int>   <fctr>
+
     1           102     1    N102H
+
     2           102     1    S226H
+
     3           101     1    F805H
+
     4           105     1    G516H
+
     5           101     1    S308H
     6           102     1    N102H
     7           103     1    S116H
     8           102     1    S226H
     9           101     1    T208H
-    10          104     1    G516H
+    10          104     1    G516H`
 
-7.	Using SQL to extract data efficiently
+# 7.	Using SQL to extract data efficiently
 
 It is best practice to make good use of SQL code to reduce the amount of data you extract from the database and to perform as much data wrangling as possible in the database, especially for operations that are repeated many times.  This increases efficiency. A comprehensive guide to efficient use of SQL code is beyond the scope of this paper, however:
 
@@ -247,6 +259,7 @@ Do this by including these variables in the ORDER BY command e.g.
 You do not have to include the variables in the select part of your query for this to work.
 
 Other useful functions include:
+
 * 	CREATE VIEW: to create customised temporary views which can be queried multiple times. E.g. views based on a particular cohort of patients
 
 **Use of sub-queries**
@@ -268,12 +281,12 @@ Other useful functions include:
 •	You can also limit extracts by date. The following code restricts the extract to a time period of BETWEEN 1st January 2010  AND 30th of April 2010.
 
     SMR_date<-tbl_df(dbGetQuery(SMRA, statement="SELECT 
-    LPAD(LINK_NO,10,0) AS LINK_NO ,LOCATION, ADMISSION_DATE, DISCHARGE_DATE, 
-    MAIN_CONDITION, CIS_MARKER
-    FROM ANALYSIS.SMR01_PI
-    WHERE
-    ADMISSION_DATE BETWEEN {d '2010-01-01'} AND {d '2010-04-30'}
-    ORDER BY LINK_NO, ADMISSION_DATE, DISCHARGE_DATE, ADMISSION, DISCHARGE, URI" ))
+        LPAD(LINK_NO,10,0) AS LINK_NO ,LOCATION, ADMISSION_DATE, DISCHARGE_DATE, 
+        MAIN_CONDITION, CIS_MARKER
+        FROM ANALYSIS.SMR01_PI
+        WHERE
+        ADMISSION_DATE BETWEEN {d '2010-01-01'} AND {d '2010-04-30'}
+        ORDER BY LINK_NO, ADMISSION_DATE, DISCHARGE_DATE, ADMISSION, DISCHARGE, URI" ))
 
 The BETWEEN clause is inclusive of both dates. 
 
@@ -284,6 +297,7 @@ Run:
 To prove this.
 
 **Note on variables with leading zeros**
+
 Any number with leading zeros will have these dropped by default when you query the database. E.g.  '00001234' will be returned as '1234'. To retrieve the variable with leading zeros included, we use the LPAD function: 
 e.g. for the variable "LINK_NO" in the query above, which should be 10 characters long and sometimes contains leading zeros:
 
@@ -299,10 +313,13 @@ The AS clause can be used to rename any variable.
 Would give the first variable the name "V_ONE" and the second variable the name "V_TWO".
 
 Matching information from two or more tables. 
+
 •	This is called a JOIN in SQL language. 
+
 e.g. if you want to know when (or if) a patient has died, you can match death records data onto hospital records using the LINK_NO field. 
 
 •	There are a number of things you have to specify in the SQL query when you extract data from more than one table:
+
 1.	You must specify, for each variable, which table it comes from 
 2.	You must specify on which variable(s) the join is to be made
 3.	You must specify the type of join
@@ -325,11 +342,18 @@ We wish to JOIN death dates on to a group of SMR01 records.
 
 •	We label ANALYSIS.SMR01_PI as "T1" and ANALYSIS.GRO_DEATHS_C as "T2" . The variables are then named as T1.var1, T2, var2 etc...
 
-         * You can perform joins without labelling the tables and just use the original names, in which case the SQL query would read "("SELECT ANALYSIS.SMR01_PI.Link_NO,  ANALYSIS.SMR01_PI.LOCATION, ..... ANALYSIS.GRO_DEATHS_C.DATE_OF_DEATH...". This is cumbersome and harder to read than assigning a shorthand name.
+* You can perform joins without labelling the tables and just use the original names, in which case the SQL query would read 
+
+"("SELECT ANALYSIS.SMR01_PI.Link_NO,  ANALYSIS.SMR01_PI.LOCATION, ..... ANALYSIS.GRO_DEATHS_C.DATE_OF_DEATH...". 
+
+This is cumbersome and harder to read than assigning a shorthand name.
 
 •	The WHERE clause specifies the fields to be used in the join. The fields do not have to have the same name in both tables as you specify both names in the query.
+
 •	The join type is specified as a LEFT JOIN, i.e. return all records matching other conditions from the first table, and only matching records from the second table. (So SMR01 records are returned whether or not there is a matching death record, however death records with no corresponding hospital record are not returned).
-* o	See  www.sql-join.com/sql-join-types/  for a visual illustration of the available join types.
+
+** o	See  www.sql-join.com/sql-join-types/  for a visual illustration of the available join types.
+
 •	It is also possible to join more than two tables at once
 
 # 8	Cohort method
@@ -340,17 +364,17 @@ The process of uploading and using a table is as follows:
 
 Example:
 
-    LINK_NO<-c(00000119, 75881029, 45960570, 00019300, 01959251, 01959200, 11949200, 02939132, 00000383)
-    INCOHORT<-rep("yes", 9)
-    x<-as.data.frame(cbind(LINK_NO, INCOHORT))
+   ` LINK_NO<-c(00000119, 75881029, 45960570, 00019300, 01959251, 01959200, 11949200, 02939132, 00000383)
+    INCOHORT<-rep("yes", 9)`
+  `x<-as.data.frame(cbind(LINK_NO, INCOHORT))`
 
 
 2.	Upload to SMRA using the dbWriteTable function 
 
-    dbWriteTable(SMRA, "test", x)
+   ` dbWriteTable(SMRA, "test", x)`
 The table will be uploaded to a schema that is your username. To see a list of tables that you have uploaded run:
 
-    dbListTables(SMRA,schema="<USERNAME>")
+    `dbListTables(SMRA,schema="<USERNAME>")`
 
 Replacing <USERNAME> with the username you use to access SMRA, in all capitals.
 
@@ -362,15 +386,15 @@ Example:
 
 This syntax works:
 
-    test <- dbGetQuery(SMRA,statement='SELECT * FROM <USERNAME>."test" ') 
+    `test <- dbGetQuery(SMRA,statement='SELECT * FROM <USERNAME>."test" ') `
 
 This syntax, with the double and single quote positions inverted, will result in an error.
 
-    test <- dbGetQuery(SMRA,statement="select * from '<USERNAME>.test'")
+    `test <- dbGetQuery(SMRA,statement="select * from '<USERNAME>.test'")`
 
 4.	Using the table to retrieve information from SMRA using a JOIN command:
 
-    SMR_cohort <- tbl_df(dbGetQuery(SMRA, 
+   ` SMR_cohort <- tbl_df(dbGetQuery(SMRA, 
                          statement='SELECT 
                          T2.LINK_NO,T2.LOCATION, T2.ADMISSION_DATE, T2.DISCHARGE_DATE, 
                          T2.MAIN_CONDITION, T2.CIS_MARKER, T1.INCOHORT
@@ -379,15 +403,16 @@ This syntax, with the double and single quote positions inverted, will result in
                         LEFT JOIN
                         ANALYSIS.SMR01_PI T2
                         ON T1.LINK_NO = T2.LINK_NO
-                       ORDER BY T2.LINK_NO, T2.ADMISSION_DATE, T2.DISCHARGE_DATE, T2.ADMISSION, T2.DISCHARGE, T2.URI' ))
+                       ORDER BY T2.LINK_NO, T2.ADMISSION_DATE, T2.DISCHARGE_DATE, T2.ADMISSION, T2.DISCHARGE, T2.URI' ))`
 
 
 5.	Delete the table once you have finished using it using dbRemoveTable 
 
-    dbRemoveTable(SMRA, "test")
+    `dbRemoveTable(SMRA, "test")`
+
 To check it has been removed:
 
-    dbListTables(SMRA,schema="<USERNAME>")
+`dbListTables(SMRA,schema="<USERNAME>")`
 
 NB It is of course possible to extract information based on a personal table containing other fields in addition to LINK_NO to further refine the selection, perhaps years of interest in combination with LINK_NO. 
 
