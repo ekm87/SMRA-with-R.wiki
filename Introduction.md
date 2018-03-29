@@ -415,21 +415,3 @@ To check it has been removed:
 `dbListTables(SMRA,schema="<USERNAME>")`
 
 NB It is of course possible to extract information based on a personal table containing other fields in addition to LINK_NO to further refine the selection, perhaps years of interest in combination with LINK_NO. 
-
-# 9	Further resources
-
-SQL code examples & tutorials
-
-https://oracle-base.com/articles/sql/articles-sql 
-
-https://www.w3schools.com/sql/default.asp 
-
-Resources for learning R and RStudio, linked from RStudio's website
-
-https://www.RStudio.com/online-learning/#R 
-
-
-General coding help, both for R and SQL, can be found by searching on 
-
-https://stackoverflow.com/ 
- 
